@@ -1,4 +1,5 @@
 #define GLM_FORCE_RADIANS
+#define GLM_ENABLE_EXPERIMENTAL
 #include <cstdint>
 #include <cstdlib>
 #include <glm/common.hpp>
@@ -24,7 +25,7 @@
 #include "BAM_lut.h"
 #include "ninja.h"
 #include "sa2.h"
-
+#include "gc_angles.h"
 #include "land.c"
 
 
@@ -118,6 +119,8 @@
 #define LOG_ANASPDH(v)
 #endif
 
+
+
 std::vector<COL> active_land_col_list = {
   { {-301.98938f, -143.8663f, -873.92737f}, 964.39905f, &object_011396C8, 0x400001 }, //290
   { {-61.970642f, -667.89813f, -2423.61f}, 968.3015f, &object_01139B38, 0x400001 }, //292
@@ -149,7 +152,7 @@ inline void print_vec3(const glm::vec3& vec) {
 }
 
 inline void print_vec3_hex(const glm::vec3 &vec) {
-  std::println("{{0x{:08X}, 0x{:08X}, 0x{:08X}}}", std::bit_cast<uint32_t>(vec.x), std::bit_cast<uint32_t>(vec.y), std::bit_cast<uint32_t>(vec.z));
+  std::println("{{0x{:08X}, 0x{:08X}, 0x{:08X}}}", std::bit_cast<uint32_t >(vec.x), std::bit_cast<uint32_t >(vec.y), std::bit_cast<uint32_t >(vec.z));
 }  
 
 inline void print_vec3(const std::string& str, const glm::vec3& vec) {
@@ -157,15 +160,15 @@ inline void print_vec3(const std::string& str, const glm::vec3& vec) {
 }
 
 inline void print_vec3_hex(const std::string& str, const glm::vec3& vec) {
-  std::println("{:s} {{0x{:08X}, 0x{:08X}, 0x{:08X}}}", str, std::bit_cast<uint32_t>(vec.x), std::bit_cast<uint32_t>(vec.y), std::bit_cast<uint32_t>(vec.z));
+  std::println("{:s} {{0x{:08X}, 0x{:08X}, 0x{:08X}}}", str, std::bit_cast<uint32_t >(vec.x), std::bit_cast<uint32_t >(vec.y), std::bit_cast<uint32_t >(vec.z));
 }
 
 inline void print_vec3(const glm::ivec3 &vec) {
-  std::println("{{0x{:08X}, 0x{:08X}, 0x{:08X}}}", (uint32_t)vec.x, (uint32_t)vec.y, (uint32_t)vec.z);
+  std::println("{{0x{:08X}, 0x{:08X}, 0x{:08X}}}", (uint32_t )vec.x, (uint32_t )vec.y, (uint32_t )vec.z);
 }
 
 inline void print_vec3(const std::string& str, const glm::ivec3 &vec) {
-  std::println("{:s} {{0x{:08X}, 0x{:08X}, 0x{:08X}}}", str, (uint32_t)vec.x, (uint32_t)vec.y, (uint32_t)vec.z);
+  std::println("{:s} {{0x{:08X}, 0x{:08X}, 0x{:08X}}}", str, (uint32_t )vec.x, (uint32_t )vec.y, (uint32_t )vec.z);
 }  
 
 inline void print_vec3_with_func(const glm::vec3& vec, const std::string& func) {
@@ -842,7 +845,7 @@ void character_turn_from_slope(playerwk *player, taskwk *action_struct, motionwk
   int iVar1;
   int iVar2;
   int rotation_speed;
-  uint uVar3;
+  uint32_t uVar3;
   float fVar4;
 
   if ((player->ground_flags & SURFACE_FLAG_STAIRS) == 0) {
@@ -882,11 +885,11 @@ void character_turn_from_slope(playerwk *player, taskwk *action_struct, motionwk
 }
 
 void FUN_00460610(bam_t rotation, taskwk *action_struct, playerwk *player) {
-  uint curr_rot;
+  uint32_t curr_rot;
   int iVar3;
-  uint uVar4;
+  uint32_t uVar4;
   int iVar5;
-  uint next_rot;
+  uint32_t next_rot;
   float fVar6;
   float fVar7;
 
@@ -1385,7 +1388,7 @@ bool check_for_stage_collision(StageCollisionInfo &clsn, csts &ctp) {
 
     CollisionValues vals;
 
-    // if (std::bit_cast<uint32_t>(ctp.position.x) == 0xC4254395) {
+    // if (std::bit_cast<uint32_t >(ctp.position.x) == 0xC4254395) {
     //   std::println("yooo");
     // }
     vals.unk50 = player_clsn_pos.y;
@@ -1514,10 +1517,10 @@ bool resolve_wall_collision(taskwk *action_struct, motionwk *global_metric_struc
 }
 
 
-void align_character_to_ground_surface(taskwk *action_struct, csts *collision, playerwk *player, uint flags) {
+void align_character_to_ground_surface(taskwk *action_struct, csts *collision, playerwk *player, uint32_t flags) {
   float fVar1;
-  uint uVar2;
-  uint uVar3;
+  uint32_t uVar2;
+  uint32_t uVar3;
   float fVar4;
   glm::vec3 norm;
 
@@ -1686,7 +1689,7 @@ float shortest_ray_between(const Ray& param_1, const Ray& param_2, Ray& param_3)
 }
 
 
-float resolve_corner_collision(motionwk *global_metric_struct, playerwk *player, csts& level_collision, uint flags) {
+float resolve_corner_collision(motionwk *global_metric_struct, playerwk *player, csts& level_collision, uint32_t flags) {
   float min_quantity = 1000.0f;
   int min_quantity_idx = -1;
   int some_counter = 0;
@@ -2043,7 +2046,7 @@ void character_reset_data(playerwk *player, motionwk *global_metric_struct, task
 //       ((level_complete == true || ((*(ushort *)&player->field_0x10 & 0x4000) != 0)))) {
 //     *(undefined2 *)&player->field_0x16 = 0;
 //   }
-//   else if ((*(uint *)&player->field_0x1b8 & 0x2002) == 0) {
+//   else if ((*(uint32_t *)&player->field_0x1b8 & 0x2002) == 0) {
 //     *(undefined2 *)&player->field_0x16 = 0;
 //   }
 //   else {
@@ -2512,7 +2515,7 @@ bam_t forward_camera_transform(glm::vec3 ground_normal, glm::ivec3 player_rotati
 //   CollisionElement *pCVar4;
 //   CollisionFlags CVar5;
 //   void *pvVar6;
-//   uint rotation_x;
+//   uint32_t rotation_x;
 //   Matrix4x3 *transform_matrix;
 //   char cVar7;
 //   PhysicsStruct *pPVar8;
@@ -2850,21 +2853,62 @@ int main() {
   }
 
   init_structs(action_struct, player, global_metric_struct);
-  read_input_file();
+  //read_input_file();
 
 
   glm::vec3 max_speed(0);
   bam_t best_angle = 0;
-
+  std::vector<glm::vec3> bestSpeeds;
+  std::vector<bam_t> bestAngles;
   playerwk best_player;
   motionwk best_motionwk;
   taskwk best_taskwk;
-
-  for (int i = 0; i < input_list.size(); i++) {
+  int MAX_ROT_DELTA = 1024;
+  int N_FRAMES = 60;
+  for (int i = 0; i < N_FRAMES; i++) {
     std::println("==FRAME {}==", i + 1);
-    current_input = input_list[i];
-    update_speed(&action_struct, &player, &global_metric_struct);
+    playerwk saved_playerwk = player;
+    motionwk saved_motionwk = global_metric_struct;
+    taskwk saved_taskwk = action_struct;
+    best_angle = 0;
+    max_speed = {0,0,0};
+    int curr_yrot = action_struct.rotation.y;
+    int min_yrot = (action_struct.rotation.y - MAX_ROT_DELTA);
+    int max_yrot = (action_struct.rotation.y + MAX_ROT_DELTA);
+
+
+    for(auto it = INPUT_LUT.lower_bound(min_yrot); it != INPUT_LUT.upper_bound(max_yrot); it++){
+        //std::println("Angle 0x{:04x}", it->first);
+        player = saved_playerwk;
+        global_metric_struct = saved_motionwk;
+        action_struct = saved_taskwk;
+        current_input.analog_angle = it->first;
+        current_input.analog_magnitude = it->second.magnitude;
+        update_speed(&action_struct, &player, &global_metric_struct);
+        if(player.relative_speed.x > max_speed.x){
+            max_speed = player.relative_speed;
+            best_angle = it->first;
+            best_player = player;
+            best_motionwk = global_metric_struct;
+            best_taskwk = action_struct;
+        }
+    }
+    bestSpeeds.push_back(max_speed);
+    bestAngles.push_back(best_angle);
+    if(max_speed.y > 0){
+        std::println("FRAME {} CAUGHT AIR", i+1);
+        break;
+    }
   }
+  for(int i = 0; i < bestSpeeds.size(); i++){
+    print_vec3(bestSpeeds[i]);
+    int frameAngle = bestAngles[i];
+    GCInput input = INPUT_LUT[frameAngle];
+    std::println("({},{}),{}", input.x, input.y, input.magnitude);
+
+    std::println("-----");
+  }
+
   // for (int i = 0; i < 10; i++) {
   //   std::println("==FRAME {}==", i + 1);
   //   playerwk saved_playerwk = player;
